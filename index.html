@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Price Catalog</title>
+  <meta name="description" content="Fast item price lookup with live sync.">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="color-scheme" content="light dark">
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M7.5 9.5 12 5l4.5 4.5"/><path d="M5 19.5h14"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-2h6.6l1.2 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l.8 12.5h9.4L17.5 7"/><path d="M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0 0 17h1.5a2 2 0 0 0 2-2c0-.7-.3-1.3-.8-1.7-.5-.4-.7-1-.7-1.6a2 2 0 0 1 2-2H19a3 3 0 0 0 3-3c0-4.7-4.5-8.2-10-7.7z"/><circle cx="8" cy="10.5" r="1"/><circle cx="11.5" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H10"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11 12 15.5 16.5 11"/><path d="M5 19.5h14"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.5"/><path d="M5 17l4.5-4.5 3 3 2.5-2.5L19 16"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4.5"/><path d="M12 17v.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main" data-i18n="searchLabel">Search</a>
+
+<!-- ============ Boot / config error ============ -->
+<section id="view-fatal" class="center-view" hidden>
+  <div class="panel narrow">
+    <svg class="ic ic-lg danger"><use href="#i-alert"/></svg>
+    <p id="fatal-msg" class="fatal-msg" role="alert"></p>
+  </div>
+</section>
+
+<!-- ============ Login ============ -->
+<section id="view-login" class="center-view" hidden>
+  <div class="panel narrow">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="36" height="36">
+      <span class="brand-name" data-i18n="appName">Price Catalog</span>
+    </div>
+    <h1 class="h1" data-i18n="loginTitle">Sign in</h1>
+    <p class="muted" data-i18n="loginHint"></p>
+
+    <form id="login-form" novalidate>
+      <label class="field">
+        <span data-i18n="email">Email</span>
+        <input id="login-email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="field">
+        <span data-i18n="password">Password</span>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button id="login-submit" class="btn btn-primary btn-block" type="submit">
+        <span data-i18n="signIn">Sign in</span>
+      </button>
+    </form>
+
+    <div class="dd dd-lang dd-lang-login" data-role="lang-dd">
+      <span class="sr-only" data-i18n="language">Language</span>
+      <button type="button" class="dd-trigger" aria-expanded="false" aria-haspopup="listbox"></button>
+      <div class="dd-menu" role="listbox" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ App ============ -->
+<div id="view-app" hidden>
+  <header id="appbar" class="appbar">
+    <div class="appbar-inner">
+      <div class="appbar-left">
+        <button id="btn-sidebar" class="icon-btn" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Menu">
+          <svg class="ic" aria-hidden="true"><use href="#i-sidebar"/></svg>
+        </button>
+        <div class="brand">
+          <img src="icons/icon.svg" alt="" width="30" height="30">
+          <span class="brand-name" data-i18n="appName">Price Catalog</span>
+        </div>
+      </div>
+
+      <div class="appbar-actions">
+        <button id="btn-install" class="icon-btn" type="button" hidden data-i18n-aria="installApp" data-i18n-title="installApp">
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+        </button>
+
+        <button id="btn-signout" class="icon-btn" type="button" data-i18n-aria="signOut" data-i18n-title="signOut">
+          <svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+    <!-- Left Auto-Closing Sidebar (Live + Language + Theme + Catalog Controls) -->
+    <aside id="sidebar" class="sidebar is-collapsed" aria-label="Controls">
+      <div class="sidebar-inner">
+        <div class="sidebar-head">
+          <span id="sidebar-title" class="sidebar-title">Catalog controls</span>
+          <button id="sidebar-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close sidebar">
+            <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-status-row">
+          <span id="sync-status" class="sync" data-state="connecting" role="status">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="sync-label" class="sync-label"></span>
+          </span>
+
+          <div class="dd dd-lang" data-role="lang-dd">
+            <span class="sr-only" data-i18n="language">Language</span>
+            <button type="button" class="dd-trigger" aria-expanded="false" aria-haspopup="listbox"></button>
+            <div class="dd-menu dd-menu-left" role="listbox" hidden></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span id="theme-field-label">Tema</span>
+          <div id="dd-theme" class="dd dd-block">
+            <button type="button" class="dd-trigger" aria-expanded="false" aria-haspopup="listbox"></button>
+            <div class="dd-menu dd-menu-left" role="listbox" hidden></div>
+          </div>
+        </div>
+
+        <button id="btn-add" class="btn btn-primary btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>
+          <span data-i18n="addItem">Add item</span>
+        </button>
+
+        <button id="btn-import-csv" class="btn btn-ghost btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>
+          <span id="import-csv-label">CSV</span>
+        </button>
+        <input id="csv-input" type="file" accept=".csv,text/csv,application/vnd.ms-excel" hidden>
+
+        <div class="field">
+          <span data-i18n="categoryFilter">Category</span>
+          <div id="dd-category" class="dd dd-block">
+            <button type="button" class="dd-trigger" aria-expanded="false" aria-haspopup="listbox"></button>
+            <div class="dd-menu dd-menu-left" role="listbox" hidden></div>
+          </div>
+        </div>
+
+        <div id="category-pills" class="category-pills" role="tablist" aria-label="Categories"></div>
+      </div>
+    </aside>
+
+    <!-- Main Clean Catalog Area with Search + Live/File Image Search + Sort -->
+    <main id="main" class="wrap">
+      <div class="main-toolbar">
+        <div class="search-group">
+          <div class="search main-search">
+            <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+            <label class="sr-only" for="search" data-i18n="searchLabel">Search</label>
+            <input id="search" type="search" inputmode="search" autocomplete="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="searchPlaceholder">
+            <button id="search-clear" class="icon-btn icon-btn-sm" type="button" hidden data-i18n-aria="clearFilters">
+              <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
+          </div>
+
+          <button id="btn-visual-search" class="icon-btn visual-search-btn" type="button" aria-label="Search with camera or image" title="Search with camera or image">
+            <svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>
+          </button>
+          <input id="visual-search-input" type="file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+        </div>
+
+        <div id="dd-sort" class="dd main-sort">
+          <span class="sr-only" data-i18n="sortLabel">Sort</span>
+          <button type="button" class="dd-trigger" aria-expanded="false" aria-haspopup="listbox"></button>
+          <div class="dd-menu" role="listbox" hidden></div>
+        </div>
+      </div>
+
+      <!-- Visual Search Active Chip / Progress -->
+      <div id="visual-search-bar" class="visual-bar" hidden>
+        <img id="visual-query-thumb" class="visual-query-thumb" alt="">
+        <div class="visual-bar-info">
+          <span id="visual-bar-title" class="visual-bar-title">Image search active</span>
+          <span id="visual-bar-sub" class="small muted"></span>
+        </div>
+        <button id="btn-visual-change" class="btn btn-ghost btn-sm" type="button">Camera / Photo</button>
+        <button id="btn-visual-clear" class="icon-btn icon-btn-sm" type="button" aria-label="Clear image filter">
+          <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <div id="selection-bar" class="selection-bar" role="region" aria-label="Selection actions" hidden>
+        <span id="selection-count" class="selection-count"></span>
+        <div class="selection-actions">
+          <button id="btn-select-all" class="btn btn-ghost btn-sm" type="button">Select all</button>
+          <button id="btn-clear-selection" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          <button id="btn-delete-selected" class="btn btn-danger-solid btn-sm" type="button">
+            <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>
+            <span>Delete selected</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="catalog-meta" class="catalog-meta">
+        <p id="count" class="count" aria-live="polite"></p>
+      </div>
+
+      <div id="banner" class="banner" role="alert" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+        <span id="banner-msg"></span>
+        <button id="banner-retry" class="btn btn-ghost btn-sm" type="button" data-i18n="retry">Retry</button>
+      </div>
+
+      <div id="state-loading" class="state" hidden role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span data-i18n="loading">Loading items...</span>
+      </div>
+      <div id="state-empty" class="state" hidden>
+        <svg class="ic ic-lg" aria-hidden="true"><use href="#i-list"/></svg>
+        <h2 class="state-title" data-i18n="emptyTitle">No items yet</h2>
+        <p class="muted" data-i18n="emptyBody"></p>
+      </div>
+      <div id="state-noresults" class="state" hidden>
+        <svg class="ic ic-lg" aria-hidden="true"><use href="#i-search"/></svg>
+        <h2 class="state-title" data-i18n="noResultsTitle">No matches</h2>
+        <p class="muted" data-i18n="noResultsBody"></p>
+        <button id="btn-clear-filters" class="btn btn-ghost" type="button" data-i18n="clearFilters">Clear</button>
+      </div>
+
+      <ul id="grid" class="grid" hidden></ul>
+    </main>
+  </div>
+</div>
+
+<!-- ============ Live Camera Visual Search Modal ============ -->
+<div id="modal-live-cam" class="overlay overlay-top" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="live-cam-title">
+    <div class="sheet-head">
+      <h2 id="live-cam-title" class="h2">Live camera</h2>
+      <button id="live-cam-close" class="icon-btn" type="button" aria-label="Close camera" title="Close camera">
+        <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <div class="live-cam-box">
+      <video id="live-cam-video" class="live-cam-video" autoplay playsinline muted disablepictureinpicture></video>
+      <p id="live-cam-status" class="small muted live-cam-status" role="status"></p>
+    </div>
+
+    <div class="sheet-actions">
+      <button id="live-cam-pick-file" class="btn btn-ghost" type="button">
+        <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
+        <span id="live-cam-pick-label">Choose photo</span>
+      </button>
+      <span class="spacer"></span>
+      <button id="live-cam-snap" class="btn btn-primary" type="button">
+        <svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>
+        <span id="live-cam-snap-label">Capture &amp; search</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Add / Edit dialog ============ -->
+<div id="modal-item" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="item-title">
+    <div class="sheet-head">
+      <h2 id="item-title" class="h2"></h2>
+      <button id="item-close" class="icon-btn" type="button" data-i18n-aria="close" data-i18n-title="close">
+        <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <form id="item-form" novalidate>
+      <div class="photo-row">
+        <div id="photo-preview" class="photo-preview">
+          <img id="photo-img" alt="" hidden>
+          <span id="photo-empty" class="photo-empty">
+            <svg class="ic ic-lg" aria-hidden="true"><use href="#i-image"/></svg>
+            <span data-i18n="noPhoto">No photo</span>
+          </span>
+        </div>
+        <div class="photo-actions">
+          <button id="photo-pick" class="btn btn-ghost" type="button">
+            <svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>
+            <span id="photo-pick-label" data-i18n="takePhoto">Take or choose photo</span>
+          </button>
+          <button id="photo-remove" class="btn btn-ghost btn-danger-text" type="button" hidden>
+            <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>
+            <span data-i18n="removePhoto">Remove photo</span>
+          </button>
+          <p id="photo-status" class="muted small" role="status"></p>
+          <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+        </div>
+      </div>
+
+      <label class="field">
+        <span data-i18n="name">Item name</span>
+        <input id="f-name" type="text" maxlength="120" autocomplete="off" required>
+        <small class="field-error" id="e-name" role="alert" hidden></small>
+      </label>
+
+      <div class="row-2">
+        <label class="field">
+          <span data-i18n="price">Price</span>
+          <input id="f-price" type="text" inputmode="decimal" autocomplete="off" class="num" required>
+          <small class="field-error" id="e-price" role="alert" hidden></small>
+        </label>
+        <label class="field">
+          <span data-i18n="category">Category</span>
+          <input id="f-category" type="text" maxlength="60" autocomplete="off" data-i18n-placeholder="categoryPlaceholder">
+          <div id="quick-categories" class="quick-cats"></div>
+          <small class="field-error" id="e-category" role="alert" hidden></small>
+        </label>
+      </div>
+
+      <label class="field">
+        <span data-i18n="note">Note</span>
+        <textarea id="f-note" rows="3" maxlength="500" data-i18n-placeholder="notePlaceholder"></textarea>
+        <small class="field-error" id="e-note" role="alert" hidden></small>
+      </label>
+
+      <p id="item-error" class="form-error" role="alert" hidden></p>
+
+      <div class="sheet-actions">
+        <button id="item-delete" class="btn btn-danger" type="button" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>
+          <span data-i18n="delete">Delete</span>
+        </button>
+        <span class="spacer"></span>
+        <button id="item-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">Cancel</button>
+        <button id="item-save" class="btn btn-primary" type="submit" data-i18n="save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ CSV Duplicate Pop-up ============ -->
+<div id="modal-csv-dup" class="overlay overlay-top" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="csv-dup-title">
+    <div class="sheet-head">
+      <h2 id="csv-dup-title" class="h2">Duplicate items detected</h2>
+      <button id="csv-dup-close" class="icon-btn" type="button" data-i18n-aria="close" data-i18n-title="close">
+        <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <p id="csv-dup-desc" class="muted small"></p>
+    <ul id="csv-dup-list" class="dup-list"></ul>
+    <div class="sheet-actions">
+      <button id="csv-dup-cancel" class="btn btn-ghost" type="button">Cancel</button>
+      <span class="spacer"></span>
+      <button id="csv-dup-skip" class="btn btn-ghost" type="button">Skip duplicates</button>
+      <button id="csv-dup-overwrite" class="btn btn-primary" type="button">Update duplicates</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Delete confirmation ============ -->
+<div id="modal-confirm" class="overlay overlay-top" hidden>
+  <div class="sheet sheet-small" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <h2 id="confirm-title" class="h2" data-i18n="confirmDeleteTitle">Delete this item?</h2>
+    <p id="confirm-body" class="muted"></p>
+    <p id="confirm-error" class="form-error" role="alert" hidden></p>
+    <div class="sheet-actions">
+      <span class="spacer"></span>
+      <button id="confirm-cancel" class="btn btn-ghost" type="button" data-i18n="cancel">Cancel</button>
+      <button id="confirm-ok" class="btn btn-danger-solid" type="button" data-i18n="delete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Image viewer ============ -->
+<div id="modal-photo" class="overlay overlay-top" hidden>
+  <div class="viewer" role="dialog" aria-modal="true" aria-label="Photo">
+    <button id="photo-view-close" class="icon-btn viewer-close" type="button" data-i18n-aria="close" data-i18n-title="close">
+      <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+    <img id="photo-view-img" alt="" referrerpolicy="no-referrer">
+  </div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<noscript><p class="muted">JavaScript is required.</p></noscript>
+<!-- Library: see README "Pin the Supabase library" for an exact version + SRI hash. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
